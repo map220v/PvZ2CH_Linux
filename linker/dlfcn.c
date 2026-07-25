@@ -183,6 +183,10 @@ void *bionic_dlsym(void *handle, const char *symbol)
 			intptr_t ret = sym->st_value + found->base;
 			pthread_mutex_unlock(&apkenv_dl_lock);
 			return wrapper_create((char *)symbol, (void *)ret);
+		} else if (likely((bind == STB_WEAK) && (sym->st_shndx != 0))) {
+			intptr_t ret = sym->st_value + found->base;
+			pthread_mutex_unlock(&apkenv_dl_lock);
+			return wrapper_create((char *)symbol, (void *)ret);
 		}
 
 		set_dlerror(DL_ERR_SYMBOL_NOT_GLOBAL);

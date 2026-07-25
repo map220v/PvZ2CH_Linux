@@ -471,12 +471,16 @@ int bionic_pthread_mutex_destroy(bionic_mutex_t *mutex)
 
 int bionic_pthread_mutex_init(bionic_mutex_t *mutex, const bionic_mutexattr_t *attr)
 {
-	assert(mutex && (!attr || IS_MAPPED(attr)));
+	assert(mutex);
 	// From PTHREAD_MUTEX_INIT(3)
 	// Attempting to initialize an already initialized mutex result in undefined behavior.
 	*mutex = (bionic_mutex_t){0};
 	mutex->glibc = mmap(NULL, sizeof(*mutex->glibc), PROT_READ | PROT_WRITE, MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
-	return pthread_mutex_init(mutex->glibc, (attr ? attr->glibc : NULL));
+	// Fix for EA Mutex crash
+	if (!attr || !IS_MAPPED(attr)) {
+		return pthread_mutex_init(mutex->glibc, NULL);
+	}
+	return pthread_mutex_init(mutex->glibc, attr->glibc);
 }
 
 int
