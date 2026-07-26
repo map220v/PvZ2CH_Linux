@@ -56,7 +56,7 @@ dl_bio = shared_library('dl_bio',
 	c_args: [
 		c_args_common,
 		'-D_LARGEFILE64_SOURCE',
-		'-DLINKER_DEBUG=1',
+		'-DLINKER_DEBUG=0',
 		'-DVERBOSE_FUNCTIONS=1',
 		'-Wno-parentheses',
 	],
@@ -136,20 +136,59 @@ c_bio = shared_library('c_bio',
 	]
 )
 
-stdcpp_bio = shared_library('stdc++_bio',
+log_bio = shared_library('log_bio',
 	sources: [
-		'libstdc++_standalone/new.cpp',
-		'libstdc++_standalone/__cxa_pure_virtual.cpp',
-		'libstdc++_standalone/__cxa_guard.cpp'
+		'liblog/liblog.c'
 	],
-	soversion: 0, # this tiny library's stable ABI will definitely never change, it's deprecated; this should never need to change
+	soversion: 0,
 	install: true,
-	include_directories: [
-		'libstdc++_standalone/include/'
-	],
-	cpp_args: [
-		'--std=c++23'
+	c_args: [
+		c_args_common,
+		'-fno-exceptions',
 	]
+)
+
+subdir('libopensles')
+
+libopensles = shared_library(
+	'OpenSLES',
+	[
+		libopensles_files
+	],
+	gnu_symbol_visibility: 'hidden',
+	dependencies: [
+		dependency('dl'), libm_dep, dependency('sdl3'),
+	],
+	link_with: [
+		opensles_util, opensles_helper
+	],
+	# note that this implementation isn't compliant with the spec, nonetheless it's the only implementation
+	# that anyone writes code against so it should work with any existing code
+	# also note that not all android extensions are currently enabled, they will be enabled whenever
+	# an app that needs them is identified (so that they can immediately be tested)
+	version: '1.0.1',
+	c_args: [
+		'-DANDROID_EXT', # enable android extensions on non-android build
+		'-DUSE_PROFILES=0', # OpenSLES profiles are a thing, but google says this implementation doesn't really care?
+		'-DUSE_TRACE', # debug
+		'-DUSE_DEBUG', # debug
+		'-UNDEBUG', # debug
+		'-DUSE_LOG=SLAndroidLogLevel_Verbose', # debug
+		'-DSLAPIENTRY=__attribute__((visibility("default")))', # since we use `gnu_symbol_visibility: 'hidden'`, we need to explicity export the functions which constitute the API
+		'-DUSE_SDL', # the backend of choice for non-android builds (probably not ideal? but seems to somewhat work)
+		'-DUSE_OUTPUTMIXEXT', # used by the SDL backend
+		'-DUSE_SNDFILE', # used by the SDL backend
+		'-DUSE_BACKPORT', # gets rid of dependencies on some stuff from AOSP
+
+		'-Wall',
+		'-Wextra',
+		'-Wno-multichar',
+		'-Wno-implicit-fallthrough',
+		'-Wno-type-limits',
+		'-Wno-unused-parameter',
+		'-std=gnu23'
+	],
+	install: true,
 )
 
 install_data(
@@ -159,4 +198,4 @@ install_data(
 	install_dir: get_option('datadir') / 'bionic_translation/cfg.d'
 )
 
-subdir('tests')
+subdir('pvz2_launcher')
