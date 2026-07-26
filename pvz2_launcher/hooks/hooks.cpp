@@ -48,10 +48,25 @@ int64_t OnStarConverted(void *self, bool success) {
 int64_t (*_SetupTutorial)(void *self, uint32_t id);
 int64_t SetupTutorial(void *self, uint32_t id) {
     printf("WorldMap::SetupTutorial entry! id=%d\n", id);
-    if (id == 23 || id == 20 || id == 22 || id == 39) {
+    if (id == 23 || id == 20 || id == 22 || id == 39 ||
+		id == 41 || id == 69
+	) {
         return _SetupTutorial(self, 0);
     }
     return _SetupTutorial(self, id);
+}
+
+bool (*_PlayerHasCompletedTutorial)(void *self, int id);
+bool PlayerHasCompletedTutorial(void *self, int id)
+{
+	bool complete = _PlayerHasCompletedTutorial(self, id);
+	printf("PlayerHasCompletedTutorial entry! id=%d complete=%d\n", id, complete);
+    if (id == 20 || id == 23 || id == 24 || id == 30 ||
+		id == 39 || id == 41 || id == 69
+	) {
+		return true;
+	}
+	return complete;
 }
 
 void (*_GetScreenSizeInPixels)(void *appDriver, int *width, int *height);
@@ -101,9 +116,9 @@ void init_pvz2_hooks(void *handle)
     //Star convert Plants Level no network fix
     A64HookFunction(bionic_dlsym(handle, "_ZN17StarConvertObject15OnStarConvertedEb"),
 		(void *)OnStarConverted, (void **)&_OnStarConverted);
-    //Disable broken tutorials(TODO: mark tutors as complete)
-    A64HookFunction(bionic_dlsym(handle, "_ZN8WorldMap13SetupTutorialE16MapTutorialState"),
-		(void *)SetupTutorial, (void **)&_SetupTutorial);
+    //Disable broken tutorials
+    A64HookFunction(bionic_dlsym(handle, "_ZNK10PlayerInfo26PlayerHasCompletedTutorialE16MapTutorialState"),
+		(void *)PlayerHasCompletedTutorial, (void **)&_PlayerHasCompletedTutorial);
 
 #pragma region LUA_DISABLE
 #if 1
