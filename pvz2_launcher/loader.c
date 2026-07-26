@@ -142,20 +142,20 @@ int main(int argc, char **argv)
 			} else if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
 				int x = (int)e.button.x;
 				int y = (int)e.button.y;
-				double timestamp = (double)SDL_GetTicks() / 1000.0;
+				double timestamp = (double)SDL_GetTicksNS() / 1000000000.0;
 				enqueue_touch_event(1, x, y, x, y, timestamp, 0);
 				is_mouse_down = 1;
 			} else if (e.type == SDL_EVENT_MOUSE_BUTTON_UP) {
 				int x = (int)e.button.x;
 				int y = (int)e.button.y;
-				double timestamp = (double)SDL_GetTicks() / 1000.0;
+				double timestamp = (double)SDL_GetTicksNS() / 1000000000.0;
 				enqueue_touch_event(1, x, y, x, y, timestamp, 3);
 				is_mouse_down = 0;
 			} else if (e.type == SDL_EVENT_MOUSE_MOTION) {
 				if (is_mouse_down) {
 					int x = (int)e.button.x;
 					int y = (int)e.button.y;
-					double timestamp = (double)SDL_GetTicks() / 1000.0;
+					double timestamp = (double)SDL_GetTicksNS() / 1000000000.0;
 					enqueue_touch_event(1, x, y, x, y, timestamp, 1);
 				}
 			}
