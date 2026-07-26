@@ -45,28 +45,24 @@ int64_t OnStarConverted(void *self, bool success) {
     return _OnStarConverted(self, true);
 }
 
-int64_t (*_SetupTutorial)(void *self, uint32_t id);
-int64_t SetupTutorial(void *self, uint32_t id) {
-    printf("WorldMap::SetupTutorial entry! id=%d\n", id);
-    if (id == 23 || id == 20 || id == 22 || id == 39 ||
-		id == 41 || id == 69
-	) {
-        return _SetupTutorial(self, 0);
-    }
-    return _SetupTutorial(self, id);
-}
-
 bool (*_PlayerHasCompletedTutorial)(void *self, int id);
 bool PlayerHasCompletedTutorial(void *self, int id)
 {
-	bool complete = _PlayerHasCompletedTutorial(self, id);
-	printf("PlayerHasCompletedTutorial entry! id=%d complete=%d\n", id, complete);
     if (id == 20 || id == 23 || id == 24 || id == 30 ||
 		id == 39 || id == 41 || id == 69
 	) {
 		return true;
 	}
-	return complete;
+	return _PlayerHasCompletedTutorial(self, id);
+}
+
+bool (*_IsUnlockRechargeNode)(void *self, int id);
+bool IsUnlockRechargeNode(void *self, int id)
+{
+	if (id == 20) {
+		return true;
+	}
+	return _IsUnlockRechargeNode(self, id);
 }
 
 void (*_GetScreenSizeInPixels)(void *appDriver, int *width, int *height);
@@ -119,6 +115,10 @@ void init_pvz2_hooks(void *handle)
     //Disable broken tutorials
     A64HookFunction(bionic_dlsym(handle, "_ZNK10PlayerInfo26PlayerHasCompletedTutorialE16MapTutorialState"),
 		(void *)PlayerHasCompletedTutorial, (void **)&_PlayerHasCompletedTutorial);
+
+	//Enable Turbo Button
+    A64HookFunction(bionic_dlsym(handle, "_ZN10PlayerInfo20IsUnlockRechargeNodeE12RechargeNode"),
+		(void *)IsUnlockRechargeNode, (void **)&_IsUnlockRechargeNode);
 
 #pragma region LUA_DISABLE
 #if 1
