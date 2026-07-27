@@ -146,6 +146,9 @@ void init_pvz2_hooks(void *handle)
 		(void *)GetScreenSizeInPixels, (void **)_GetScreenSizeInPixels);
     A64HookFunction(bionic_dlsym(handle, "_ZN7Android8Graphics21GetScreenSizeInPointsEPiS1_"),
 		(void *)GetScreenSizeInPoints, (void **)_GetScreenSizeInPoints);
+	//Skip function call to fix crash on exit. This function only gets called on exit.
+    A64HookFunction(bionic_dlsym(handle, "_ZN7_JNIEnv15DeleteGlobalRefEP8_jobject"),
+		(void *)RetZero, NULL);
 #pragma endregion
 
 }
