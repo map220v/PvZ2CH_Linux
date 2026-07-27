@@ -15,6 +15,7 @@ meson build
 meson compile -C build
 unzip pvz2_launcher/libSrc.zip -d build/pvz2_launcher
 #extract assets folder from dex_native_game.apk to build/pvz2_launcher
+#set TWPurchase to false in build/pvz2_launcher/assets/PurchaseChannel.xml.smf
 ```
 
 ### PvZ2 3.5.7 Assets
